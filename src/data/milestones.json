@@ -1,0 +1,10 @@
+[
+{"title":["Diseño y planificación","Design and planning"],"status":"complete"},
+{"title":["Adquisición del primer equipo","Acquire first system"],"status":"searching"},
+{"title":["Configuración de infraestructura","Infrastructure setup"],"status":"planned"},
+{"title":["Despliegue de servicios","Service deployment"],"status":"planned"},
+{"title":["Primera inferencia local","First local inference"],"status":"planned"},
+{"title":["Simulación robótica","Robot simulation"],"status":"planned"},
+{"title":["Primeros experimentos","First experiments"],"status":"planned"},
+{"title":["Publicación de resultados","Publish findings"],"status":"planned"}
+]

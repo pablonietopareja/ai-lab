@@ -82,7 +82,7 @@ def build(lang):
     <header class="header">
       <div class="header-inner">
         <a class="brand" href="#home">{logo(base)}<span>AI LAB</span></a>
-        <button type="button" class="menu-toggle square" aria-expanded="false" aria-controls="navigation" hidden>
+        <button type="button" class="menu-toggle square" aria-expanded="false" aria-controls="navigation">
           {icon("menu")}<span class="sr-only">{t("Menú","Menu")}</span>
         </button>
         <nav id="navigation" aria-label="{t("Navegación principal","Main navigation")}">{nav_links}</nav>
@@ -90,7 +90,7 @@ def build(lang):
           <a class="square language" id="language" href="{base}{other}/" hreflang="{other}"
              lang="{other}" aria-label="{t("EN, Read in English","ES, Leer en español")}">{other.upper()}</a>
           <button type="button" id="theme" class="square" aria-label="{t("Modo oscuro","Dark mode")}"
-                  aria-pressed="false" hidden>{icon("theme")}</button>
+                  aria-pressed="false">{icon("theme")}</button>
           {link("#offer", offer + icon("arrow"), "primary header-cta")}
         </div>
       </div>
@@ -272,7 +272,7 @@ def build(lang):
     meta=escape(description,quote=True)
     canonical=site+lang+"/"
     structured=json.dumps({"@context":"https://schema.org","@type":"WebSite","name":"AI LAB","url":canonical,"inLanguage":lang,"description":description,"creator":{"@type":"Person","name":"Pablo Nieto Pareja","sameAs":[config["github"],config["linkedin"]]}},ensure_ascii=False).replace("<","\\u003c")
-    return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI LAB | {t("Robótica e inteligencia artificial","Open Robotics & Artificial Intelligence")}</title><meta name="description" content="{meta}"><link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="es" href="{site}es/"><link rel="alternate" hreflang="en" href="{site}en/"><link rel="alternate" hreflang="x-default" href="{site}es/"><meta property="og:title" content="AI LAB / Pablo Nieto Pareja"><meta property="og:description" content="{meta}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{site}images/social-{lang}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="AI LAB / Orbital Engineering"><meta property="og:type" content="website"><meta property="og:locale" content="{t('es_ES','en_GB')}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{structured}</script><link id="favicon" rel="icon" href="{base}brand/ai-lab-logo-monochrome-black.svg" type="image/svg+xml" data-dark="{base}brand/ai-lab-logo-purple-white.svg"><script src="{base}theme.js"></script><link rel="stylesheet" href="{base}style.css"><script defer src="{base}app.js"></script><script defer src="{base}vendor/gsap.min.js"></script><script defer src="{base}vendor/ScrollTrigger.min.js"></script><script defer src="{base}motion.js"></script></head><body data-lang="{lang}"><a class="skip" href="#main">{t("Ir al contenido","Skip to content")}</a>{body}</body></html>'
+    return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI LAB | {t("Robótica e inteligencia artificial","Open Robotics & Artificial Intelligence")}</title><meta name="description" content="{meta}"><link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="es" href="{site}es/"><link rel="alternate" hreflang="en" href="{site}en/"><link rel="alternate" hreflang="x-default" href="{site}es/"><meta property="og:title" content="AI LAB / Pablo Nieto Pareja"><meta property="og:description" content="{meta}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{site}images/social-{lang}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="AI LAB / Orbital Engineering"><meta property="og:type" content="website"><meta property="og:locale" content="{t('es_ES','en_GB')}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{structured}</script><link id="favicon" rel="icon" href="{base}brand/ai-lab-logo-monochrome-black.svg" type="image/svg+xml" data-dark="{base}brand/ai-lab-logo-purple-white.svg"><link rel="preload" href="{base}fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{base}fonts/inter.woff2" as="font" type="font/woff2" crossorigin><script src="{base}theme.js"></script><link rel="stylesheet" href="{base}style.css"><script defer src="{base}app.js"></script><script defer src="{base}vendor/gsap.min.js"></script><script defer src="{base}vendor/ScrollTrigger.min.js"></script><script defer src="{base}motion.js"></script></head><body data-lang="{lang}"><a class="skip" href="#main">{t("Ir al contenido","Skip to content")}</a>{body}</body></html>'
 
 OUT.mkdir(exist_ok=True)
 assets = {

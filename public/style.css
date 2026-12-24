@@ -72,6 +72,8 @@ h3{font-size:clamp(1.35rem,2.4vw,2.05rem);letter-spacing:-.04em}
 .controls{gap:4px}
 .square{display:grid;place-items:center;width:44px;height:44px;background:transparent;border:0;text-decoration:none;font:400 .8rem var(--mono)}
 .square:hover{background:var(--panel)}
+#theme{display:none}
+.js #theme{display:grid}
 .primary,.outline{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;border:1px solid transparent;border-radius:4px;font-size:.88rem;font-weight:600;line-height:1.3;text-decoration:none;transition:background-color .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease)}
 .primary{background:var(--button);color:var(--on-button)}
 .primary:hover{background:var(--button-hover)}
@@ -250,11 +252,11 @@ footer{border-top:1px solid var(--line);background:var(--surface);color:var(--in
 }
 @media(max-width:880px){
   .header-inner{grid-template-columns:auto auto 1fr;gap:4px 8px}
-  .menu-toggle:not([hidden]){display:grid;grid-column:3;grid-row:1;justify-self:end}
+  .js .menu-toggle{display:grid;grid-column:3;grid-row:1;justify-self:end}
   .controls{grid-column:2;grid-row:1;justify-self:end}
-  .header-inner:has(.menu-toggle:not([hidden])){grid-template-columns:1fr auto auto}
+  .js .header-inner{grid-template-columns:1fr auto auto}
   .header nav{grid-column:1/-1;grid-row:2;justify-content:start;flex-wrap:wrap;padding:8px 0}
-  .header-inner:has(.menu-toggle:not([hidden])) nav{display:none}
+  .js .header-inner nav{display:none}
   .header-inner:has(.menu-toggle[aria-expanded=true]) nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);padding:8px 0 16px;gap:4px 12px}
   .header nav a{place-items:center start;padding:0 8px}
   .header nav a[aria-current]::after{left:6px;right:auto;width:24px}

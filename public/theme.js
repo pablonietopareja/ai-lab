@@ -1,5 +1,6 @@
 (() => {
   const root = document.documentElement;
+  root.classList.add("js");
   const system = matchMedia("(prefers-color-scheme: dark)");
   const favicon = document.getElementById("favicon");
   const lightIcon = favicon.href;

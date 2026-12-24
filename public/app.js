@@ -115,7 +115,10 @@ function selectSystem(index, focus = false) {
     tab.tabIndex = index === n ? 0 : -1;
     panels[n].hidden = index !== n;
   });
-  tablist.closest(".architecture").dataset.selected = tabs[index].id.replace("-tab", "");
+  const architecture = tablist.closest(".architecture");
+  const system = tabs[index].id.replace("-tab", "");
+  architecture.dataset.selected = system;
+  architecture.dispatchEvent(new CustomEvent("ai-lab:system-change", {detail:system}));
   if (focus) tabs[index].focus();
 }
 tablist.setAttribute("role", "tablist");

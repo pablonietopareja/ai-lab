@@ -1,0 +1,155 @@
+<!-- AI LAB original. Isometric projection authored with Hairline by Lucas Marques. -->
+<svg xmlns="http://www.w3.org/2000/svg" class="orbital-svg" viewBox="0 0 640 500" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="blueprint-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" />
+    </pattern>
+    <clipPath id="grid-window">
+      <path d="M9 10h622v465H9z" />
+    </clipPath>
+  </defs>
+  <rect class="blueprint-grid" x="9" y="10" width="622" height="465" fill="url(#blueprint-grid)" />
+  <g class="floor-grid" clip-path="url(#grid-window)">
+    <path d="M299.83 219.59L25.54 381.04" />
+    <path d="M299.83 219.59L604.46 364.96" />
+    <path d="M321.59 229.97L47.3 391.42" />
+    <path d="M280.24 231.12L584.87 376.49" />
+    <path d="M343.35 240.35L69.06 401.81" />
+    <path d="M260.65 242.65L565.28 388.02" />
+    <path d="M365.11 250.74L90.82 412.19" />
+    <path d="M241.05 254.18L545.68 399.56" />
+    <path d="M386.87 261.12L112.58 422.58" />
+    <path d="M221.46 265.72L526.09 411.09" />
+    <path d="M408.63 271.51L134.34 432.96" />
+    <path d="M201.87 277.25L506.5 422.62" />
+    <path d="M430.39 281.89L156.1 443.34" />
+    <path d="M182.28 288.78L486.91 434.15" />
+    <path d="M452.15 292.27L177.85 453.73" />
+    <path d="M162.69 300.31L467.31 445.69" />
+    <path d="M473.9 302.66L199.61 464.11" />
+    <path d="M143.09 311.85L447.72 457.22" />
+    <path d="M495.66 313.04L221.37 474.49" />
+    <path d="M123.5 323.38L428.13 468.75" />
+    <path d="M517.42 323.42L243.13 484.88" />
+    <path d="M103.91 334.91L408.54 480.28" />
+    <path d="M539.18 333.81L264.89 495.26" />
+    <path d="M84.32 346.44L388.95 491.82" />
+    <path d="M560.94 344.19L286.65 505.65" />
+    <path d="M64.72 357.98L369.35 503.35" />
+    <path d="M582.7 354.58L308.41 516.03" />
+    <path d="M45.13 369.51L349.76 514.88" />
+    <path d="M604.46 364.96L330.17 526.41" />
+    <path d="M25.54 381.04L330.17 526.41" />
+  </g>
+  <g class="orbit-lines" data-hero-orbits="">
+    <ellipse cx="312" cy="254" rx="245" ry="80" transform="rotate(-23 312 254)" />
+    <ellipse cx="312" cy="255" rx="230" ry="69" transform="rotate(22 312 255)" />
+    <ellipse cx="313" cy="310" rx="210" ry="76" />
+  </g>
+  <g data-hero-parallax="">
+    <g class="solid base-plate">
+      <path class="plane top" d="M288.01 285.01L469.34 371.54L341.99 446.5L160.66 359.97Z" />
+      <path class="plane right" d="M469.34 378.79L341.99 453.75L341.99 446.5L469.34 371.54Z" />
+      <path class="plane front" d="M160.66 367.21L341.99 453.75L341.99 446.5L160.66 359.97Z" />
+    </g>
+    <g class="module" data-hero-piece="">
+      <g class="solid ">
+        <path class="plane top" d="M289.27 269.25L428.89 335.88L340.73 387.78L201.11 321.15Z" />
+        <path class="plane right" d="M428.89 359.68L340.73 411.57L340.73 387.78L428.89 335.88Z" />
+        <path class="plane front" d="M201.11 344.94L340.73 411.57L340.73 387.78L201.11 321.15Z" />
+      </g>
+      <g class="vents">
+        <path d="M231.03 350.94L231.03 344.74" />
+        <path d="M237.37 353.97L237.37 347.76" />
+        <path d="M243.72 357L243.72 350.79" />
+        <path d="M250.07 360.03L250.07 353.82" />
+        <path d="M256.41 363.06L256.41 356.85" />
+        <path d="M262.76 366.09L262.76 359.88" />
+        <path d="M269.1 369.12L269.1 362.91" />
+        <path d="M275.45 372.14L275.45 365.94" />
+        <path d="M281.8 375.17L281.8 368.96" />
+        <path d="M288.14 378.2L288.14 371.99" />
+        <path d="M294.49 381.23L294.49 375.02" />
+      </g>
+    </g>
+    <g class="module" data-hero-piece="">
+      <g class="solid ">
+        <path class="plane top" d="M289.27 228.9L428.89 295.53L340.73 347.43L201.11 280.8Z" />
+        <path class="plane right" d="M428.89 319.33L340.73 371.22L340.73 347.43L428.89 295.53Z" />
+        <path class="plane front" d="M201.11 304.59L340.73 371.22L340.73 347.43L201.11 280.8Z" />
+      </g>
+      <g class="vents">
+        <path d="M231.03 310.6L231.03 304.39" />
+        <path d="M237.37 313.62L237.37 307.42" />
+        <path d="M243.72 316.65L243.72 310.45" />
+        <path d="M250.07 319.68L250.07 313.47" />
+        <path d="M256.41 322.71L256.41 316.5" />
+        <path d="M262.76 325.74L262.76 319.53" />
+        <path d="M269.1 328.77L269.1 322.56" />
+        <path d="M275.45 331.8L275.45 325.59" />
+        <path d="M281.8 334.82L281.8 328.62" />
+        <path d="M288.14 337.85L288.14 331.65" />
+        <path d="M294.49 340.88L294.49 334.67" />
+      </g>
+    </g>
+    <g class="module" data-hero-piece="">
+      <g class="solid active-plane">
+        <path class="plane top" d="M289.27 188.56L428.89 255.19L340.73 307.08L201.11 240.45Z" />
+        <path class="plane right" d="M428.89 278.98L340.73 330.88L340.73 307.08L428.89 255.19Z" />
+        <path class="plane front" d="M201.11 264.25L340.73 330.88L340.73 307.08L201.11 240.45Z" />
+      </g>
+      <g class="vents">
+        <path d="M231.03 270.25L231.03 264.04" />
+        <path d="M237.37 273.28L237.37 267.07" />
+        <path d="M243.72 276.31L243.72 270.1" />
+        <path d="M250.07 279.33L250.07 273.13" />
+        <path d="M256.41 282.36L256.41 276.15" />
+        <path d="M262.76 285.39L262.76 279.18" />
+        <path d="M269.1 288.42L269.1 282.21" />
+        <path d="M275.45 291.45L275.45 285.24" />
+        <path d="M281.8 294.48L281.8 288.27" />
+        <path d="M288.14 297.51L288.14 291.3" />
+        <path d="M294.49 300.53L294.49 294.33" />
+      </g>
+    </g>
+    <g data-hero-piece="">
+      <g class="solid active-plane">
+        <path class="plane top" d="M305.94 194.02L356.71 218.25L324.06 237.47L273.29 213.24Z" />
+        <path class="plane right" d="M356.71 231.7L324.06 250.92L324.06 237.47L356.71 218.25Z" />
+        <path class="plane front" d="M273.29 226.69L324.06 250.92L324.06 237.47L273.29 213.24Z" />
+      </g>
+      <g class="vents">
+        <path d="M297.06 204.97L304.31 208.43" />
+        <path d="M355.08 232.66L362.33 236.12" />
+        <path d="M292.97 207.37L300.23 210.84" />
+        <path d="M351 235.06L358.25 238.53" />
+        <path d="M288.89 209.78L296.14 213.24" />
+        <path d="M346.92 237.47L354.17 240.93" />
+        <path d="M284.81 212.18L292.06 215.64" />
+        <path d="M342.83 239.87L350.09 243.33" />
+        <path d="M280.73 214.58L287.98 218.04" />
+        <path d="M338.75 242.27L346.01 245.73" />
+        <path d="M276.65 216.98L283.9 220.45" />
+        <path d="M334.67 244.67L341.92 248.14" />
+        <path d="M272.57 219.39L279.82 222.85" />
+        <path d="M330.59 247.08L337.84 250.54" />
+        <path d="M268.48 221.79L275.74 225.25" />
+        <path d="M326.51 249.48L333.76 252.94" />
+      </g>
+    </g>
+  </g>
+  <g class="leader-lines">
+    <path data-trace="" pathLength="1" d="M61 157h83l75 61" />
+    <path data-trace="" pathLength="1" d="M538 153h-66l-74 60" />
+    <path data-trace="" pathLength="1" d="M540 386h-67l-73-48" />
+    <path data-trace="" pathLength="1" d="M87 400h75l54-45" />
+    <circle cx="61" cy="157" r="4" />
+    <circle cx="538" cy="153" r="4" />
+    <circle cx="540" cy="386" r="4" />
+    <circle cx="87" cy="400" r="4" />
+  </g>
+  <g class="figure-marks">
+    <path d="M25 25h18m-9-9v18m566-9h18m-9-9v18M25 462h18m-9-9v18m566-9h18m-9-9v18" />
+    <path d="M38 66v26l22 10m-22-10-19 10" />
+  </g>
+</svg>

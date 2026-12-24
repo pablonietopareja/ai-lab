@@ -6,7 +6,8 @@ from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
-from src.presentation import figure, icon, inventory, logo
+from src.presentation import icon, inventory, logo
+from src.assemblies import assembly
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "src/data"
@@ -77,7 +78,6 @@ def build(lang):
     nav.append(("journal",t("Cuaderno","Notebook")))
     nav_links = "".join(link("#" + key, label) for key, label in nav)
     nav_links += link("#offer", offer + icon("arrow"), "mobile-offer")
-    svg = figure("orbital")
     body = f'''
     <header class="header">
       <div class="header-inner">
@@ -102,8 +102,8 @@ def build(lang):
           <h1 id="hero-title" data-enter>{title_first}.<br><span>{title_second}</span></h1>
           <p class="lead" data-enter>{description}</p>
           <div class="actions" data-enter>
-            {link("#offer", offer + icon("arrow"), "primary")}
-            {link("#lab", t("Explorar el proyecto","Explore the project") + icon("arrow"), "outline")}
+            {link("#offer", '<span class="magnetic-inner">' + offer + icon("arrow") + '</span>', "primary magnetic")}
+            {link("#lab", '<span class="magnetic-inner">' + t("Explorar el proyecto","Explore the project") + icon("arrow") + '</span>', "outline magnetic")}
           </div>
           <div class="hero-byline" data-enter>
             <p><strong>Pablo Nieto Pareja</strong><span>{t("Ingeniero de robótica e industrial","Robotics and industrial engineer")}</span></p>
@@ -112,13 +112,8 @@ def build(lang):
         </div>
         <figure class="orbital-figure">
           <header><span>AI LAB / Orbital Engineering</span><span>{t("Plano 01","Drawing 01")}</span></header>
-          <div class="orbital-stage">
-            {svg}
-            <span class="figure-label label-compute">{t("Cómputo","Compute")}</span>
-            <span class="figure-label label-network">{t("Red local","Local network")}</span>
-            <span class="figure-label label-storage">{t("Almacenamiento","Storage")}</span>
-          </div>
-          <figcaption><strong>{t("Nodo computacional modular","Modular compute node")}</strong><span>{t("Representación conceptual","Concept drawing")}</span></figcaption>
+          {assembly("server", "hero-server", t)}
+          <figcaption><strong>{t("Rack modular propuesto","Proposed modular rack")}</strong><span>{t("Representación conceptual","Concept drawing")}</span></figcaption>
         </figure>
       </section>'''
     body += section("about",t("PERSONA","PERSON"),t("Ingeniería, curiosidad y conocimiento abierto.","Engineering, curiosity and open knowledge."),"",f'<div class="about"><div class="profile-marker"><span class="technical">Pablo Nieto Pareja</span><strong>{t("Robótica e ingeniería industrial","Robotics and industrial engineering")}</strong>{link("#academic",t("Ver investigaciones","View research") + icon("arrow"),"editorial-link")}</div><div class="profile-copy"><p>{t("Soy ingeniero de robótica e industrial, con formación de máster en Virtual Product Realization e Industry & Robotics. Trabajo en conectividad y automatización industrial. He investigado con ABB Robotics y RISE sobre fabricación aditiva y he estudiado planificación inteligente para la colaboración humano-robot.","I am a robotics and industrial engineer with master’s-level studies in Virtual Product Realization and Industry & Robotics. I work in industrial connectivity and automation. My research has included additive manufacturing with ABB Robotics and RISE, and intelligent planning for human–robot collaboration.")}</p><p>{t("Quiero seguir aprendiendo de forma autónoma y compartir experimentos reproducibles. Tengo reconocida una discapacidad superior al 33 % y actualmente no puedo asumir la inversión del laboratorio. El equipamiento retirado puede ayudarme a empezar.","I want to keep learning independently and share reproducible experiments. I have a recognized disability rating above 33% and currently cannot afford the investment in the lab. Retired computing equipment can help me get started.")}</p></div></div>')
@@ -203,7 +198,11 @@ def build(lang):
     <div class="architecture">
       <figure class="architecture-figure">
         <header><span>{t("Arquitectura propuesta","Proposed architecture")}</span><span>{t("Plano 02","Drawing 02")}</span></header>
-        <div class="architecture-stage">{figure("architecture")}<span class="ethernet-label technical">Ethernet</span></div>
+        <div class="architecture-stage">
+          {assembly("server","lab-server",t)}
+          <div class="ethernet-link" aria-label="{t("Conexión Ethernet propuesta","Proposed Ethernet connection")}"><span class="technical">Ethernet</span></div>
+          {assembly("station","lab-station",t)}
+        </div>
         <figcaption class="sr-only">{t("El servidor modular y la estación de trabajo se conectarán por Ethernet. Ambos podrán ampliarse según el equipo disponible.","The modular server and workstation will connect via Ethernet. Both can expand as equipment becomes available.")}</figcaption>
       </figure>
       <div class="system-tabs" id="system-tabs" aria-label="{t("Sistemas propuestos","Proposed systems")}" hidden>{"".join(tabs)}</div>
@@ -272,11 +271,11 @@ def build(lang):
     meta=escape(description,quote=True)
     canonical=site+lang+"/"
     structured=json.dumps({"@context":"https://schema.org","@type":"WebSite","name":"AI LAB","url":canonical,"inLanguage":lang,"description":description,"creator":{"@type":"Person","name":"Pablo Nieto Pareja","sameAs":[config["github"],config["linkedin"]]}},ensure_ascii=False).replace("<","\\u003c")
-    return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI LAB | {t("Robótica e inteligencia artificial","Open Robotics & Artificial Intelligence")}</title><meta name="description" content="{meta}"><link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="es" href="{site}es/"><link rel="alternate" hreflang="en" href="{site}en/"><link rel="alternate" hreflang="x-default" href="{site}es/"><meta property="og:title" content="AI LAB / Pablo Nieto Pareja"><meta property="og:description" content="{meta}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{site}images/social-{lang}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="AI LAB / Orbital Engineering"><meta property="og:type" content="website"><meta property="og:locale" content="{t('es_ES','en_GB')}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{structured}</script><link id="favicon" rel="icon" href="{base}brand/ai-lab-logo-monochrome-black.svg" type="image/svg+xml" data-dark="{base}brand/ai-lab-logo-purple-white.svg"><link rel="preload" href="{base}fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{base}fonts/inter.woff2" as="font" type="font/woff2" crossorigin><script src="{base}theme.js"></script><link rel="stylesheet" href="{base}style.css"><script defer src="{base}app.js"></script><script defer src="{base}vendor/gsap.min.js"></script><script defer src="{base}vendor/ScrollTrigger.min.js"></script><script defer src="{base}motion.js"></script></head><body data-lang="{lang}"><a class="skip" href="#main">{t("Ir al contenido","Skip to content")}</a>{body}</body></html>'
+    return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI LAB | {t("Robótica e inteligencia artificial","Open Robotics & Artificial Intelligence")}</title><meta name="description" content="{meta}"><link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="es" href="{site}es/"><link rel="alternate" hreflang="en" href="{site}en/"><link rel="alternate" hreflang="x-default" href="{site}es/"><meta property="og:title" content="AI LAB / Pablo Nieto Pareja"><meta property="og:description" content="{meta}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{site}images/social-{lang}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="AI LAB / Orbital Engineering"><meta property="og:type" content="website"><meta property="og:locale" content="{t('es_ES','en_GB')}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{structured}</script><link id="favicon" rel="icon" href="{base}brand/ai-lab-logo-red-black.svg" type="image/svg+xml" data-dark="{base}brand/ai-lab-logo-purple-white.svg"><link rel="preload" href="{base}fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{base}fonts/inter.woff2" as="font" type="font/woff2" crossorigin><script src="{base}theme.js"></script><link rel="stylesheet" href="{base}style.css"><script defer src="{base}app.js"></script><script defer src="{base}vendor/gsap.min.js"></script><script defer src="{base}vendor/ScrollTrigger.min.js"></script><script defer src="{base}assembly.js"></script><script defer src="{base}motion.js"></script></head><body data-lang="{lang}"><a class="skip" href="#main">{t("Ir al contenido","Skip to content")}</a>{body}</body></html>'
 
 OUT.mkdir(exist_ok=True)
 assets = {
-    "style.css", "app.js", "theme.js", "motion.js",
+    "style.css", "app.js", "theme.js", "motion.js", "assembly.js",
     "images/social-es.png", "images/social-en.png",
     *(f"brand/ai-lab-logo-{v}.svg" for v in ("purple-white", "red-black", "monochrome-black", "monochrome-white")),
     *(f"fonts/{name}{ext}" for name in ("inter", "space-grotesk", "ibm-plex-mono") for ext in (".woff2", "-OFL.txt")),
@@ -292,7 +291,7 @@ for asset in assets:
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "public" / asset, target)
 # Keep the original public URLs for existing links and cached social previews.
-shutil.copyfile(OUT / "brand/ai-lab-logo-monochrome-black.svg", OUT / "logo.svg")
+shutil.copyfile(OUT / "brand/ai-lab-logo-red-black.svg", OUT / "logo.svg")
 shutil.copyfile(OUT / "images/social-es.png", OUT / "images/social.png")
 for lang in ("es","en"):
     (OUT/lang).mkdir(exist_ok=True)

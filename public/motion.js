@@ -3,82 +3,96 @@
   if (!gsap || !ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   const motion = gsap.matchMedia();
-  const trace = (timeline, targets, position) => timeline.fromTo(targets,
-    { strokeDasharray:"1 1", strokeDashoffset:1 },
-    { strokeDashoffset:0, duration:.62, clearProps:"strokeDasharray,strokeDashoffset", ease:"power2.out" }, position);
 
-  motion.add("(prefers-reduced-motion: no-preference)", () => {
+  motion.add("(prefers-reduced-motion: no-preference)", context => {
+    const entrance = { y:15, opacity:.9, duration:.56, ease:"power2.out", overwrite:"auto", clearProps:"transform,opacity" };
     if (!location.hash || location.hash === "#home") {
-      const entrance = gsap.timeline({ defaults:{ ease:"power2.out", duration:.54 } });
-      entrance.from(".hero [data-enter]", { opacity:.88, y:14, stagger:.075, clearProps:"opacity,transform" },0)
-        .from("[data-hero-orbits]", {opacity:0,duration:.65,clearProps:"opacity"},.15)
-        .from("[data-hero-piece]", {opacity:0,y:-16,stagger:.10,clearProps:"opacity,transform"},.26);
-      trace(entrance, ".leader-lines [data-trace]", .62);
+      gsap.from(".hero [data-enter]", { ...entrance, stagger:.07 });
     }
-    gsap.utils.toArray(".project[data-reveal]").forEach(project => {
-      gsap.from(project.querySelector(".project-visual img"), {
-        y:14, opacity:.55, duration:.62, ease:"power2.out", clearProps:"transform,opacity",
-        scrollTrigger:{trigger:project,start:"top 86%",once:true},
+    const sections = {
+      about:".about", projects:null, academic:".research-note,.comparison", research:".research li",
+      lab:".architecture-figure,.system-tabs", hardware:".inventory-controls", progress:".progress-layout",
+      journal:".journal", offer:".contact-aside", faq:"details:first-of-type",
+    };
+    for (const [id,bodySelector] of Object.entries(sections)) {
+      const section = document.getElementById(id);
+      if (!section) continue;
+      const title = section.querySelector(".section-head");
+      const targets = bodySelector ? [...section.querySelectorAll(bodySelector)].slice(0,4) : [];
+      const reveal = gsap.timeline({scrollTrigger:{trigger:title,start:"top 88%",once:true}});
+      reveal.from(title,entrance);
+      if (targets.length) reveal.from(targets,{...entrance,y:12,stagger:.07},.13);
+    }
+    context.add("revealProjects", sectionItems => {
+      gsap.from(sectionItems.map(item => item.querySelector(".project-visual img")), {
+        ...entrance,y:16,opacity:.65,stagger:.09,
       });
     });
+    ScrollTrigger.batch(".project[data-reveal]",{once:true,start:"top 87%",onEnter:context.revealProjects});
+
     gsap.utils.toArray(".chart-fill").forEach(bar => {
       gsap.fromTo(bar,{scaleX:0},{scaleX:Number(bar.style.getPropertyValue("--ratio")),
-        duration:.72,ease:"power2.out",clearProps:"transform",
+        duration:.69,ease:"power2.out",clearProps:"transform",
         scrollTrigger:{trigger:".comparison",start:"top 84%",once:true}});
     });
-    const traceLine = document.createElement("span");
-    traceLine.className = "timeline-trace";
-    traceLine.setAttribute("aria-hidden", "true");
-    document.querySelector(".milestones").prepend(traceLine);
-    gsap.from(traceLine,{scaleY:0,duration:.86,ease:"power2.out",
+
+    const line = document.createElement("span");
+    line.className = "timeline-trace";
+    line.setAttribute("aria-hidden", "true");
+    document.querySelector(".milestones").prepend(line);
+    gsap.from(line,{scaleY:0,duration:.85,ease:"power2.out",
       scrollTrigger:{trigger:".milestones",start:"top 82%",once:true}});
-    const animateFAQ = event => {
+    context.add("animateFAQ", event => {
       if (event.target.open) gsap.from(event.target.querySelector("p"),
-        {y:-4,duration:.22,clearProps:"transform"});
-    };
-    document.querySelectorAll("#faq details").forEach(detail => detail.addEventListener("toggle", animateFAQ));
-    return () => {
-      traceLine.remove();
-      document.querySelectorAll("#faq details").forEach(detail => detail.removeEventListener("toggle", animateFAQ));
-    };
-  });
-
-  motion.add("(min-width: 691px) and (prefers-reduced-motion: no-preference)", () => {
-    const reveal = gsap.timeline({
-      defaults:{duration:.48,ease:"power2.out",clearProps:"opacity,transform"},
-      scrollTrigger:{trigger:".architecture-figure",start:"top 80%",once:true},
+        { y:-5,duration:.22,overwrite:"auto",clearProps:"transform" });
     });
-    reveal.from('[data-system-drawing="server"]',{opacity:0,y:12},0)
-      .from('[data-system-drawing="station"]',{opacity:0,y:12},.22)
-      .from(".system-tabs",{y:8},.66)
-      .from(".system-panel:not([hidden])",{y:8},.76);
-    trace(reveal,".connection-line [data-trace]",.46);
+    const details = document.querySelectorAll("#faq details");
+    details.forEach(detail => detail.addEventListener("toggle", context.animateFAQ));
+    const architecture = document.querySelector(".architecture");
+    context.add("animateEthernet", () => {
+      gsap.fromTo(".ethernet-link",{opacity:.76},{
+        opacity:1,duration:.44,ease:"power2.out",overwrite:true,clearProps:"opacity",
+      });
+    });
+    architecture.addEventListener("ai-lab:system-change",context.animateEthernet);
+    return () => {
+      line.remove();
+      details.forEach(detail => detail.removeEventListener("toggle",context.animateFAQ));
+      architecture.removeEventListener("ai-lab:system-change",context.animateEthernet);
+    };
   });
 
-  motion.add("(min-width: 881px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)", () => {
-    const stage = document.querySelector(".orbital-stage");
-    const drawing = stage.querySelector("[data-hero-parallax]");
-    const x = gsap.quickTo(drawing,"x",{duration:.38,ease:"power3.out"});
-    const y = gsap.quickTo(drawing,"y",{duration:.38,ease:"power3.out"});
-    let bounds;
-    const enter = () => { bounds = stage.getBoundingClientRect(); };
-    const clamp = gsap.utils.clamp(-9,9);
-    const move = event => {
-      if (!bounds) return;
-      x(clamp(((event.clientX - bounds.left) / bounds.width - .5) * 18));
-      y(clamp(((event.clientY - bounds.top) / bounds.height - .5) * 18));
-    };
-    const leave = () => { x(0); y(0); bounds = null; };
-    stage.addEventListener("pointerenter",enter);
-    stage.addEventListener("pointermove",move);
-    stage.addEventListener("pointerleave",leave);
-    return () => {
-      stage.removeEventListener("pointerenter",enter);
-      stage.removeEventListener("pointermove",move);
-      stage.removeEventListener("pointerleave",leave);
-      x.tween.kill();
-      y.tween.kill();
-      drawing.removeAttribute("style");
-    };
+  motion.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+    const cleanup = [];
+    for (const target of document.querySelectorAll(".hero .magnetic")) {
+      const inner = target.querySelector(".magnetic-inner");
+      const x = gsap.quickTo(inner,"x",{duration:.27,ease:"power3.out"});
+      const y = gsap.quickTo(inner,"y",{duration:.27,ease:"power3.out"});
+      let bounds;
+      const enter = event => {
+        if (event.pointerType === "mouse" && !target.matches(":focus-visible")) bounds = target.getBoundingClientRect();
+      };
+      const move = event => {
+        if (!bounds) return;
+        const clamp = gsap.utils.clamp(-5,5);
+        x(clamp((event.clientX - bounds.left - bounds.width/2) * .10));
+        y(clamp((event.clientY - bounds.top - bounds.height/2) * .15));
+      };
+      const reset = () => { bounds = null; x(0); y(0); };
+      target.addEventListener("pointerenter",enter);
+      target.addEventListener("pointermove",move);
+      target.addEventListener("pointerleave",reset);
+      target.addEventListener("focus",reset);
+      cleanup.push(() => {
+        target.removeEventListener("pointerenter",enter);
+        target.removeEventListener("pointermove",move);
+        target.removeEventListener("pointerleave",reset);
+        target.removeEventListener("focus",reset);
+        x.tween.kill();
+        y.tween.kill();
+        inner.style.removeProperty("transform");
+      });
+    }
+    return () => cleanup.forEach(dispose => dispose());
   });
 })();

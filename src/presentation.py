@@ -1,8 +1,5 @@
 """Shared editorial markup for the static AI LAB pages."""
 from html import escape
-from pathlib import Path
-
-FIGURES = Path(__file__).with_name("figures")
 ICONS = {
     "arrow": '<path d="M4 8h8m-3-3 3 3-3 3"/>',
     "external": '<path d="M5 11 11 5M6 5h5v5"/>',
@@ -18,15 +15,11 @@ def icon(name):
             f'stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</svg>')
 
 
-def figure(name):
-    return (FIGURES / f"{name}.svg").read_text(encoding="utf-8")
-
-
 def logo(base, cls=""):
     def img(variant, theme):
         return (f'<img class="logo-{theme}" src="{base}brand/ai-lab-logo-{variant}.svg" '
                 'alt="" width="44" height="44">')
-    return f'<span class="logo-pair {cls}">{img("monochrome-black", "light")}{img("purple-white", "dark")}</span>'
+    return f'<span class="logo-pair {cls}">{img("red-black", "light")}{img("purple-white", "dark")}</span>'
 
 
 def inventory(hardware, t, tr, categories, priorities, states):

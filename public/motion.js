@@ -10,7 +10,7 @@
   motion.add("(prefers-reduced-motion: no-preference)", () => {
     if (!location.hash || location.hash === "#home") {
       const entrance = gsap.timeline({ defaults:{ ease:"power2.out", duration:.54 } });
-      entrance.from(".hero [data-enter]", { opacity:.28, y:14, stagger:.075, clearProps:"opacity,transform" },0)
+      entrance.from(".hero [data-enter]", { opacity:.88, y:14, stagger:.075, clearProps:"opacity,transform" },0)
         .from("[data-hero-orbits]", {opacity:0,duration:.65,clearProps:"opacity"},.15)
         .from("[data-hero-piece]", {opacity:0,y:-16,stagger:.10,clearProps:"opacity,transform"},.26);
       trace(entrance, ".leader-lines [data-trace]", .62);
@@ -34,7 +34,7 @@
       scrollTrigger:{trigger:".milestones",start:"top 82%",once:true}});
     const animateFAQ = event => {
       if (event.target.open) gsap.from(event.target.querySelector("p"),
-        {opacity:.25,y:-4,duration:.22,clearProps:"opacity,transform"});
+        {y:-4,duration:.22,clearProps:"transform"});
     };
     document.querySelectorAll("#faq details").forEach(detail => detail.addEventListener("toggle", animateFAQ));
     return () => {
@@ -50,8 +50,8 @@
     });
     reveal.from('[data-system-drawing="server"]',{opacity:0,y:12},0)
       .from('[data-system-drawing="station"]',{opacity:0,y:12},.22)
-      .from(".system-tabs",{opacity:.45,y:8},.66)
-      .from(".system-panel:not([hidden])",{opacity:.55,y:8},.76);
+      .from(".system-tabs",{y:8},.66)
+      .from(".system-panel:not([hidden])",{y:8},.76);
     trace(reveal,".connection-line [data-trace]",.46);
   });
 

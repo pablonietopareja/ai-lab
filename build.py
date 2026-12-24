@@ -88,7 +88,7 @@ def build(lang):
         <nav id="navigation" aria-label="{t("Navegación principal","Main navigation")}">{nav_links}</nav>
         <div class="controls">
           <a class="square language" id="language" href="{base}{other}/" hreflang="{other}"
-             lang="{other}" aria-label="{t("Read in English","Leer en español")}">{other.upper()}</a>
+             lang="{other}" aria-label="{t("EN, Read in English","ES, Leer en español")}">{other.upper()}</a>
           <button type="button" id="theme" class="square" aria-label="{t("Modo oscuro","Dark mode")}"
                   aria-pressed="false" hidden>{icon("theme")}</button>
           {link("#offer", offer + icon("arrow"), "primary header-cta")}

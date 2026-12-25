@@ -317,6 +317,8 @@ footer{border-top:1px solid var(--line);background:var(--surface);color:var(--in
   background-size:32px 32px;background-position:center;
 }
 .mechanical-svg{display:block;width:100%;height:auto;max-height:430px}
+.architecture-stage .assembly-stage{aspect-ratio:756/656;max-height:430px;content-visibility:auto}
+.architecture-stage .mechanical-svg{height:100%}
 .mechanical-svg polygon,.mechanical-svg polyline,.mechanical-svg circle{vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 .orbital-figure .mechanical-svg{max-height:400px}
 .mechanical-svg .plane,.mechanical-svg .detail,.mechanical-svg .socket,.mechanical-svg .fastener,.mechanical-svg .fan,.mechanical-svg .panel-rim{stroke:var(--draw-ink);stroke-width:1}

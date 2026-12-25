@@ -204,7 +204,10 @@ def workstation():
     panel += face(((-55,38.2,19),(56,38.2,19),(56,38.2,179),(-55,38.2,179)),"panel-rim")
     panel += "".join(dot((x,38.3,z),2.3) for x in (-60,60) for z in (13,183))
     add("panel",panel,(0,36,99),(-12,218),-30,0,(0,27,0),"structure")
-    return pieces, ""
+    # Opaque exterior planes sit in front of the internal components when closed.
+    shell = ("front-panel", "top-panel", "panel")
+    by_key = {part.key: part for part in pieces}
+    return [part for part in pieces if part.key not in shell] + [by_key[key] for key in shell], ""
 
 
 VIEWBOX = (-378, -295, 756, 656)

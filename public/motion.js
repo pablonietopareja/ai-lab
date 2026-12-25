@@ -9,7 +9,7 @@
   motion.add("(prefers-reduced-motion: no-preference)", context => {
     const entrance = { y:15, opacity:.9, duration:.56, ease:"power2.out", overwrite:"auto", clearProps:"transform,opacity" };
     if (!location.hash || location.hash === "#home") {
-      gsap.from(".hero [data-enter]", { ...entrance, stagger:.07 });
+      gsap.from(".hero [data-enter]:not(h1)", { ...entrance, stagger:.07 });
     }
     const sections = {
       about:".about", projects:null, academic:".research-note,.comparison", research:".research li",

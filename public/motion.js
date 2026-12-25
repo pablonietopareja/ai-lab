@@ -1,31 +1,83 @@
 (() => {
-  const { gsap, ScrollTrigger } = window;
+  const { gsap, ScrollTrigger, SplitText } = window;
   if (!gsap || !ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
+  if (SplitText) gsap.registerPlugin(SplitText);
   const motion = gsap.matchMedia();
+  const visited = new Set();
 
   motion.add("(prefers-reduced-motion: no-preference)", context => {
     const entrance = { y:15, opacity:.9, duration:.56, ease:"power2.out", overwrite:"auto", clearProps:"transform,opacity" };
     if (!location.hash || location.hash === "#home") {
-      gsap.from(".hero [data-enter]", { ...entrance, stagger:.07 });
+      gsap.from(".hero [data-enter]:not(h1)", { ...entrance, stagger:.07 });
     }
     const sections = {
       about:".about", projects:null, academic:".research-note,.comparison", research:".research li",
-      lab:".architecture-figure,.system-tabs", hardware:".inventory-controls", progress:".progress-layout",
-      journal:".journal", offer:".contact-aside", faq:"details:first-of-type",
+      lab:".architecture-figure,.system-tabs", hardware:".inventory-controls,.table-wrap",
+      progress:".progress-layout", journal:".journal", offer:".contact-aside,#offer-form",
+      faq:".faq-list",
     };
+    const active = new Map();
+
+    function finish(id) {
+      const current = active.get(id);
+      if (!current) return;
+      active.delete(id);
+      current.expiry.kill();
+      current.timeline.progress(1).kill();
+      current.split?.revert();
+    }
+
+    context.add("revealSection", (id, section, head, bodySelector, trigger) => {
+      if (visited.has(id)) return;
+      visited.add(id);
+      const top = head.getBoundingClientRect().top;
+      if (top < innerHeight*.18 || Math.abs(trigger.getVelocity()) > 2700 || location.hash === "#" + id) return;
+      const title = head.querySelector("h2");
+      const index = head.querySelector(".section-index");
+      const intro = head.querySelector(".section-intro");
+      const targets = bodySelector ? [...section.querySelectorAll(bodySelector)] : [];
+      const reveal = gsap.timeline();
+      const current = {timeline:reveal,split:null,expiry:gsap.delayedCall(1.06,() => finish(id))};
+      active.set(id,current);
+      if (index) reveal.from(index,{...entrance,y:9,duration:.38},0);
+      if (SplitText) {
+        current.split = SplitText.create(title,{
+          type:"lines,words",mask:"lines",linesClass:"section-line",autoSplit:true,aria:"auto",
+          onSplit(self) {
+            self.masks.forEach(mask => mask.classList.add("section-line-mask"));
+            return gsap.from(self.lines,{
+              yPercent:27,opacity:.22,duration:.67,delay:.065,stagger:.08,ease:"power3.out",
+            });
+          },
+        });
+      } else {
+        reveal.from(title,{...entrance,y:14},.065);
+      }
+      if (intro) reveal.from(intro,{...entrance,y:10,duration:.50},.16);
+      if (targets.length) reveal.from(targets,{...entrance,y:16,stagger:.075},.24);
+    });
+
     for (const [id,bodySelector] of Object.entries(sections)) {
       const section = document.getElementById(id);
-      if (!section) continue;
-      const title = section.querySelector(".section-head");
-      const targets = bodySelector ? [...section.querySelectorAll(bodySelector)].slice(0,4) : [];
-      const reveal = gsap.timeline({scrollTrigger:{trigger:title,start:"top 88%",once:true}});
-      reveal.from(title,entrance);
-      if (targets.length) reveal.from(targets,{...entrance,y:12,stagger:.07},.13);
+      const head = section?.querySelector(".section-head");
+      if (!head?.querySelector("h2")) continue;
+      ScrollTrigger.create({
+        trigger:head,start:"top 87%",once:true,
+        onEnter:trigger => context.revealSection(id,section,head,bodySelector,trigger),
+      });
     }
+    const showDestination = () => {
+      const id = location.hash.slice(1);
+      if (id) {
+        visited.add(id);
+        finish(id);
+      }
+    };
+    window.addEventListener("hashchange",showDestination);
     context.add("revealProjects", sectionItems => {
-      gsap.from(sectionItems.map(item => item.querySelector(".project-visual img")), {
-        ...entrance,y:16,opacity:.65,stagger:.09,
+      gsap.from(sectionItems, {
+        ...entrance,y:16,opacity:.88,stagger:.09,
       });
     });
     ScrollTrigger.batch(".project[data-reveal]",{once:true,start:"top 87%",onEnter:context.revealProjects});
@@ -56,6 +108,8 @@
     });
     architecture.addEventListener("ai-lab:system-change",context.animateEthernet);
     return () => {
+      for (const id of active.keys()) finish(id);
+      window.removeEventListener("hashchange",showDestination);
       line.remove();
       details.forEach(detail => detail.removeEventListener("toggle",context.animateFAQ));
       architecture.removeEventListener("ai-lab:system-change",context.animateEthernet);

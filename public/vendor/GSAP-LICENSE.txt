@@ -1,4 +1,4 @@
-GSAP 3.13.0 and ScrollTrigger are copyright GreenSock.
+GSAP Core, ScrollTrigger and SplitText 3.13.0 are copyright GreenSock.
 Distributed under the GSAP Standard License at https://gsap.com/standard-license/.
-The original copyright and license notices are preserved in both files.
+The original copyright and license notices are preserved in the vendored files.
 Source package: https://registry.npmjs.org/gsap/-/gsap-3.13.0.tgz

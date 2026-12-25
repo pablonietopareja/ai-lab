@@ -336,9 +336,9 @@ footer{border-top:1px solid var(--line);background:var(--surface);color:var(--in
 .mechanical-svg .panel-rim{stroke-dasharray:3 3}
 .mechanical-svg .etherline,.mechanical-svg .guide{stroke:var(--draw-accent);stroke-width:1;stroke-dasharray:4 4}
 .mechanical-svg .powerline{stroke:var(--draw-ink);stroke-width:1;stroke-dasharray:2 4}
-.mechanical-svg .assembly-guides,.mechanical-svg .assembly-cables{pointer-events:none;transition:opacity .25s var(--ease)}
+.mechanical-svg .assembly-guides,.mechanical-svg .assembly-cables,.mechanical-svg .assembly-grid{pointer-events:none}
+.mechanical-svg .assembly-cables{transition:opacity .25s var(--ease)}
 .mechanical-svg .assembly-guides{opacity:0}
-.assembly[data-open=true] .assembly-guides{opacity:.52}
 .assembly[data-open=true] .assembly-cables{opacity:0}
 .assembly[data-ready=true] [data-part]{cursor:pointer}
 .mechanical-svg [data-part]{transition:opacity .18s var(--ease)}
@@ -357,7 +357,6 @@ footer{border-top:1px solid var(--line);background:var(--surface);color:var(--in
 .assembly-note{min-height:92px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem;line-height:1.45}
 .assembly-note strong{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
 .assembly-note p{margin:0}
-.assembly[data-open=true] .structural:not(.is-selected):not(.is-hovered){opacity:.73}
 .architecture-stage{display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);align-items:stretch}
 .architecture-stage .assembly{border-inline-end:1px solid var(--line)}
 .architecture-stage .assembly:last-child{border-inline:1px solid var(--line);border-inline-end:0}
@@ -387,3 +386,11 @@ footer{border-top:1px solid var(--line);background:var(--surface);color:var(--in
   .hero .actions .magnetic{padding:0}
   .magnetic-inner{padding-inline:8px;gap:4px}
 }
+
+
+/* Let the masks clear Spanish diacritics and descenders without changing the line measure. */
+.section-head .section-line-mask{overflow-clip-margin:.14em}
+.mechanical-svg [data-guide]{opacity:.64}
+.assembly[data-selected-part]:not([data-selected-part=""]) [data-guide]:not(.is-reference){opacity:.22}
+.mechanical-svg .is-reference .guide{stroke-width:2}
+.assembly[data-open=true] .assembly-grid{opacity:.42}

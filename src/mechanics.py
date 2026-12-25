@@ -10,6 +10,12 @@ class Part:
     anchor: tuple
     slide: tuple = (0, 0, 0)
     delay: float = 0
+    category: str = "hardware"
+    release: tuple | None = None
+
+    @property
+    def exploded(self):
+        return tuple(a + b for a, b in zip(self.anchor, self.slide))
 
 
 def project(point):
@@ -58,37 +64,86 @@ def extrusion(x, y, z, width, depth, height):
     return art + line((x+width+.1, y+4, z+height/2), (x+width+.1, y+depth-4, z+height/2))
 
 
+def travel(anchor, x, y, level):
+    """Set a spatial extraction and clear the neighbouring row using Z."""
+    return x, y, (anchor[0] + x + anchor[1] + y) / 2 - anchor[2] - level
+
+
+def rack_frame(front):
+    # The four sides are removed perpendicular to their own extrusion.
+    rails = (
+        ("rear", (-68, -49, 136, 8), (0, -35)),
+        ("right", (60, -41, 8, 83), (215, 0)),
+        ("left", (-68, -41, 8, 83), (-34, 0)),
+        ("front", (-60, 42, 120, 8), (0, 208)),
+    )
+    posts = (
+        ("rear-left", -68, -49, -175, 160, -80, (-18, 0, 0)),
+        ("rear-right", 60, -49, 104, -99, -32, (0, -18, 0)),
+        ("front-left", -68, 42, -98, 101, -32, (0, 18, 0)),
+        ("front-right", 60, 42, 175, -159, -80, (18, 0, 0)),
+    )
+    pieces = []
+    for side, (x, y, w, d), (dx, dy) in rails:
+        if (side == "front") != front:
+            continue
+        for level, z, shelf in ((302, 0, "base"), (-238, 192, "top")):
+            anchor = (x+w/2, y+d/2, z+4)
+            lift = 12 if shelf == "top" else -12
+            pieces.append(Part(f"{shelf}-{side}", extrusion(x,y,z,w,d,8), anchor,
+                               travel(anchor,dx,dy,level), .42 if shelf=="top" else .48,
+                               "structure", (0,0,lift)))
+    for index, (key,x,y,dx,dy,level,release) in enumerate(posts):
+        if key.startswith("front") != front:
+            continue
+        anchor = (x+4,y+4,100)
+        pieces.append(Part(f"post-{key}",extrusion(x,y,0,8,8,200),anchor,
+                           travel(anchor,dx,dy,level),.55+index*.026,"structure",release))
+    if front:
+        for index,x in enumerate((-64,64),1):
+            # Two removable plates stand in for the corner connections.
+            anchor = (x,51,193)
+            art = block(x-6,50.2,187,12,2,12,"rail") + dot((x,52.4,193),2.1)
+            offset = (-125,15) if x < 0 else (262,-25)
+            pieces.append(Part(f"joint-{index:02}",art,anchor,travel(anchor,*offset,-175),
+                               .61,"structure",(0,14,0)))
+    return pieces
+
+
 def rack():
-    rear = "".join(extrusion(x, -49, 0, 8, 8, 200) for x in (-68, 60))
-    rear += "".join(extrusion(-68, -49, z, 136, 8, 8) for z in (0, 192))
-    rear += "".join(extrusion(x, -41, z, 8, 83, 8) for x in (-68, 60) for z in (0, 192))
-    front = "".join(extrusion(x, 42, 0, 8, 8, 200) for x in (-68, 60))
-    front += "".join(extrusion(-60, 42, z, 120, 8, 8) for z in (0, 192))
-    front += "".join(dot((x, 50.2, z), 1.8) for x in (-64, 64) for z in (5, 195))
-    pieces = [Part("frame", rear, (0, 0, 0))]
-    pdu = block(-53,-28,9,83,18,14,"power")
-    pdu += ports(-45,-9.8,13,5,8,7,13)
-    pieces.append(Part("pdu", pdu, (-12, -10, 17), (52,0,0), .23))
+    pieces = rack_frame(front=False)
+    anchor = (-12,-19,16)
+    pdu = block(-53,-28,9,83,18,14,"power") + ports(-45,-9.8,13,5,8,7,13)
+    pieces.append(Part("pdu",pdu,anchor,travel(anchor,67,0,237),.13,"hardware",(18,0,0)))
     adapters = "".join(block(x,9,9,19,23,10,"power") for x in (-50,-26,-2,22))
-    adapters += "".join(line((x+10,9,14),(x+10,0,14),(x+10,-10,16),kind="powerline") for x in (-50,-26,-2,22))
-    pieces.append(Part("adapters", adapters, (-5,33,12),(0,56,0),.26))
+    anchor = (-5,22,14)
+    pieces.append(Part("adapters",adapters,anchor,travel(anchor,0,106,237),.18,"hardware",(0,17,0)))
     for index, z in enumerate((38,72,106,140), 1):
-        art = block(-61,-39,z,122,80,4,"tray")
-        art += "".join(dot((x,39,z+4.1),1.4) for x in (-55,55))
-        timing = .18 - index*.035
-        pieces.append(Part(f"tray-{index:02}", art,(0,40,z+3),(0,41,0), timing+.055))
-        art = block(-44,-28,z+4,88,60,15,"compute")
-        art += ports(-35,32.2,z+9,4,7,5,11) + dot((35,32.2,z+12),2,"indicator")
-        art += "".join(line((44.1,y,z+9),(44.1,y,z+15)) for y in range(-19,26,5))
-        art += line((-32,-14,z+19.2),(32,-14,z+19.2),(32,15,z+19.2),kind="seam")
-        pieces.append(Part(f"pc-{index:02}",art,(0,32,z+12),(0,81,6),timing))
-    switch = block(-60,-32,171,120,48,3,"tray")
-    switch += block(-55,-27,174,108,38,12,"network") + ports(-47,11.2,178,8,8,5,11)
-    pieces.append(Part("switch",switch,(0,12,181),(0,109,14),0))
-    board = block(28,-31,9,28,21,3,"optional")
-    board += block(35,-25,12,9,9,2,"compute") + ports(31,-9.8,13,2,6,3,11)
-    pieces.append(Part("pi",board,(39,-10,13),(65,0,0),.32))
-    pieces.append(Part("frame", front, (0, 0, 0)))
+        level = 178 - (index - 1) * 88
+        tray = block(-61,-39,z,122,80,4,"tray")
+        tray += "".join(dot((x,39,z+4.1),1.4) for x in (-55,55))
+        anchor = (0,1,z+2)
+        pieces.append(Part(f"tray-{index:02}",tray,anchor,travel(anchor,0,-135,level),
+                           .25+(4-index)*.026,"structure",(0,-16,0)))
+        node = block(-44,-28,z+4,88,60,15,"compute")
+        node += ports(-35,32.2,z+9,4,7,5,11) + dot((35,32.2,z+12),2,"indicator")
+        node += "".join(line((44.1,y,z+9),(44.1,y,z+15)) for y in range(-19,26,5))
+        node += line((-32,-14,z+19.2),(32,-14,z+19.2),(32,15,z+19.2),kind="seam")
+        anchor = (0,2,z+11)
+        pieces.append(Part(f"pc-{index:02}",node,anchor,travel(anchor,0,130,level),
+                           .04+(4-index)*.032,"hardware",(0,22,3)))
+    anchor = (0,-8,179)
+    switch = block(-55,-27,174,108,38,12,"network") + ports(-47,11.2,178,8,8,5,11)
+    pieces.append(Part("switch",switch,anchor,travel(anchor,64,78,-166),0,"hardware",(0,20,5)))
+    anchor = (0,-8,172)
+    tray = block(-60,-32,171,120,48,3,"tray")
+    pieces.append(Part("switch-tray",tray,anchor,travel(anchor,0,-225,-161),
+                       .28,"structure",(0,-18,0)))
+    anchor = (42,-21,13)
+    pi = block(28,-31,9,28,21,3,"optional")
+    pi += block(35,-25,12,9,9,2,"compute") + ports(31,-9.8,13,2,6,3,11)
+    pieces.append(Part("pi",pi,anchor,travel(anchor,162,0,238),.21,"hardware",(17,0,0)))
+    pieces.extend(rack_frame(front=True))
     cables = ""
     for index, z in enumerate((50,84,118,152)):
         x = 26 + index*5
@@ -99,42 +154,62 @@ def rack():
 
 def workstation():
     pieces = []
-    chassis = block(-64,-36,0,128,72,7,"rail") + block(-64,-36,190,128,72,7,"rail")
-    chassis += block(-64,-36,7,128,5,183,"tray")
-    chassis += block(57,-31,7,7,67,183,"rail")
-    chassis += block(-64,-31,7,7,67,183,"rail")
-    chassis += block(64,-36,7,5,72,181,"rail")
-    chassis += "".join(line((69.2,-28,z),(69.2,26,z)) for z in range(35,172,8))
-    chassis += "".join(dot((x,y,7.1),2) for x in (-57,57) for y in (-29,29))
-    pieces.append(Part("chassis",chassis,(0,0,0)))
+
+    def add(key, art, anchor, offset, level, delay, release, category="hardware"):
+        pieces.append(Part(key,art,anchor,travel(anchor,*offset,level),delay,category,release))
+
+    add("opposite-panel",block(-64,-38,7,128,4,183,"tray"),(0,-36,99),(72,-145),-9,.05,(0,-22,0),"structure")
+    add("base-panel",block(-64,-36,0,128,72,7,"rail"),(0,0,4),(30,-85),285,.27,(0,0,-16),"structure")
+    add("top-panel",block(-64,-36,190,128,72,7,"rail"),(0,0,194),(-60,45),-237,.07,(0,0,18),"structure")
+    rear = block(-64,-34,7,6,68,181,"rail")
+    rear += "".join(line((-57.8,y,42),(-57.8,y,168)) for y in (-25,24))
+    add("rear-frame",rear,(-61,0,99),(-254,64),32,.23,(-20,0,0),"structure")
+    front = block(64,-36,7,5,72,181,"rail")
+    front += "".join(line((69.2,-28,z),(69.2,26,z)) for z in range(35,172,8))
+    add("front-panel",front,(67,0,99),(222,-82),30,.02,(24,0,0),"structure")
+    for prefix,z,level in (("upper",181,-235),("lower",8,259)):
+        for side,y,dx,dy in (("far",-30,0,-255),("near",25,-225,0)):
+            dx += -36 if prefix == "upper" and side == "near" else 0
+            dy += 125 if prefix == "upper" and side == "far" else 0
+            anchor = (1,y+2.5,z+3.5)
+            add(f"chassis-{prefix}-{side}",extrusion(-58,y,z,118,5,7),anchor,
+                (dx,dy),level,.30,(0,0,14 if prefix == "upper" else -14),"structure")
+    tray = block(-53,-31,35,107,4,145,"tray")
+    tray += "".join(dot((x,-26.8,z),2) for x in (-46,47) for z in (43,173))
+    add("board-tray",tray,(0,-28,108),(0,130),5,.32,(0,17,0),"structure")
     board = block(-51,-26,45,103,4,130,"compute")
     board += "".join(dot((x,-21.8,z),2) for x in (-45,47) for z in (51,166))
     board += "".join(line((-45,-21.8,z),(44,-21.8,z),kind="seam") for z in (60,76,105))
-    pieces.append(Part("board",board,(33,-22,99),(0,32,0),.16))
+    add("board",board,(0,-24,110),(5,-28),0,.41,(0,19,0))
     processor = block(-25,-22,127,23,5,24,"compute")
-    pieces.append(Part("cpu",processor,(-13,-17,140),(0,62,7),.20))
+    add("cpu",processor,(-13,-19,139),(18,58),-131,.55,(0,20,0))
     cooling = block(-29,-16,124,30,18,32,"rail")
     cooling += "".join(line((x,2.2,127),(x,2.2,153)) for x in range(-26,0,4))
     cooling += dot((-14,2.3,140),8,"fan")
-    pieces.append(Part("cooling",cooling,(-12,3,140),(0,112,23),.24))
+    add("cooling",cooling,(-12,-7,139),(-2,165),-141,.51,(0,25,0))
     memory = "".join(block(x,-19,116,7,12,46,"optional") for x in (13,24))
     memory += "".join(line((x,-6.8,z),(x+5,-6.8,z)) for x in (14,25) for z in range(122,156,7))
-    pieces.append(Part("ram",memory,(23,-7,148),(0,72,24),.26))
+    add("ram",memory,(22,-12,139),(124,20),-129,.53,(0,23,0))
     gpu = block(-45,-21,77,91,42,13,"compute")
     gpu += "".join(dot((x,21.2,84),4,"fan") for x in (-22,0,22))
     gpu += ports(-40,21.3,80,2,6,4,10)
-    pieces.append(Part("gpu",gpu,(0,21,84),(0,113,-2),.28))
+    add("gpu",gpu,(0,0,83),(0,142),145,.44,(0,32,0))
     ssd = block(17,-19,49,26,7,13,"optional") + dot((39,-11.8,55),1.5)
-    pieces.append(Part("ssd",ssd,(30,-11,56),(26,60,0),.32))
+    add("ssd",ssd,(30,-15,56),(40,25),124,.57,(0,20,0))
     psu = block(-50,-24,8,56,54,30,"power")
     psu += "".join(line((x,30.2,13),(x,30.2,32)) for x in range(-42,-3,5))
     psu += ports(-19,30.3,18,1,13,9)
-    pieces.append(Part("psu",psu,(-22,30,23),(0,83,-1),.36))
+    add("psu",psu,(-22,3,23),(154,0),176,.47,(26,0,0))
     panel = block(-64,34,8,128,4,181,"side-panel")
     panel += face(((-55,38.2,19),(56,38.2,19),(56,38.2,179),(-55,38.2,179)),"panel-rim")
     panel += "".join(dot((x,38.3,z),2.3) for x in (-60,60) for z in (13,183))
-    pieces.append(Part("panel",panel,(-15,38,114),(-5,195,34),0))
+    add("panel",panel,(0,36,99),(-12,218),-30,0,(0,27,0),"structure")
     return pieces, ""
+
+
+VIEWBOX = (-378, -295, 756, 656)
+ASSEMBLED_CAMERA = "translate(0 167) scale(1.65)"
+EXPLODED_CAMERA = "translate(0 0) scale(1)"
 
 
 def drawing(parts, cables):
@@ -142,13 +217,16 @@ def drawing(parts, cables):
     items = []
     for part in parts:
         dx, dy = project(part.slide)
-        if part.slide != (0, 0, 0):
-            end = tuple(a + b for a,b in zip(part.anchor,part.slide))
-            guides.append(line(part.anchor,end,kind="guide") + dot(part.anchor,1.8,"guide-anchor"))
-        classes = ' class="structural"' if part.key in ("chassis","frame") else ''
+        rx, ry = project(part.release or part.slide)
+        guides.append(f'<g data-guide="{part.key}">' + line(part.anchor,part.exploded,kind="guide")
+                      + dot(part.anchor,1.8,"guide-anchor") + "</g>")
+        classes = ' class="structural"' if part.category == "structure" else ''
         items.append(f'<g data-part="{part.key}" data-x="{dx:.2f}" data-y="{dy:.2f}" '
-                     f'data-delay="{part.delay:.3f}" transform="translate(0 0)"{classes}>{part.art}</g>')
-    grid = "".join(line((i,-97,0),(i,97,0),kind="grid-line")+line((-97,i,0),(97,i,0),kind="grid-line") for i in range(-96,97,16))
-    return ('<svg class="mechanical-svg" viewBox="-19 -24 488 404" aria-hidden="true" focusable="false">'
-            '<g transform="translate(250 255)">' + grid + '<g class="assembly-guides">' + "".join(guides) +
-            '</g>' + "".join(items) + f'<g class="assembly-cables">{cables}</g></g></svg>')
+                     f'data-release-x="{rx:.2f}" data-release-y="{ry:.2f}" data-delay="{part.delay:.3f}" '
+                     f'transform="translate(0 0)"{classes}>{part.art}</g>')
+    grid = "".join(line((i,-88,0),(i,88,0),kind="grid-line")+line((-88,i,0),(88,i,0),kind="grid-line") for i in range(-80,81,16))
+    box = " ".join(map(str,VIEWBOX))
+    return (f'<svg class="mechanical-svg" viewBox="{box}" aria-hidden="true" focusable="false">'
+            f'<g data-camera data-open-transform="{EXPLODED_CAMERA}" transform="{ASSEMBLED_CAMERA}">'
+            + f'<g class="assembly-grid">{grid}</g><g class="assembly-guides">{"".join(guides)}</g>'
+            + "".join(items) + f'<g class="assembly-cables">{cables}</g></g></svg>')
